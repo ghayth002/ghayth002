@@ -94,7 +94,18 @@ text{font-family:JB,monospace}.b{font-weight:700}
 @keyframes fade{0%{opacity:0}4%,86%{opacity:1}90%,100%{opacity:0}}
 @keyframes slide{0%{opacity:0;transform:translateX(-18px)}4%,86%{opacity:1;transform:none}90%,100%{opacity:0;transform:none}}
 @keyframes grow{0%{opacity:1;transform:scaleY(0)}10%,86%{opacity:1;transform:scaleY(1)}90%,100%{opacity:0;transform:scaleY(1)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}`;
+.tw,.pulse,.scan,.ring{opacity:0}
+.tw{animation-name:tw;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+@keyframes tw{0%,100%{opacity:0}50%{opacity:.95}}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.1}50%{opacity:.55}}
+.blink{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.bob{animation:bob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.ring{animation:ring 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(2.8)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.tw,.pulse,.ring,.scan{opacity:0!important}}`;
 
 // A card is built as: { w, h, D, inner, defs, css, chars, label }
 async function toSvg(c, th) {
@@ -119,21 +130,22 @@ function heading(c, th, label, cmd, extraRight = '') {
 const sampleTag = (c) => (SAMPLE ? 'Sample data' : '');
 
 // ---------- photo ----------
+const N = 64; // photo grid size (N x N squares)
 async function preparePhoto() {
   const { data: px, info } = await sharp(P('profile/avatar.jpg'))
     .extract({ left: 220, top: 175, width: 600, height: 600 })
     .toColourspace('b-w')
-    .resize(160, 160, { kernel: 'lanczos3' })
+    .resize(256, 256, { kernel: 'lanczos3' })
     .clahe({ width: 16, height: 16, maxSlope: 2 })
-    .sharpen({ sigma: 3, m1: 2, m2: 3 })
-    .resize(40, 40, { kernel: 'lanczos3' })
+    .sharpen({ sigma: 2, m1: 2.5, m2: 3 })
+    .resize(N, N, { kernel: 'lanczos3' })
     .normalise({ lower: 2, upper: 98 })
     .raw()
     .toBuffer({ resolveWithObject: true });
   const L = [], M = [];
-  for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
-    L.push(px[(y * 40 + x) * info.channels] / 255);
-    const cx = x + 0.5, cy = y + 0.5;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    L.push(px[(y * N + x) * info.channels] / 255);
+    const cx = ((x + 0.5) * 40) / N, cy = ((y + 0.5) * 40) / N;
     const head = ((cx - 21.2) / 14.2) ** 2 + ((cy - 19.6) / 19.4) ** 2 <= 1;
     const body = cy >= 31 && cx <= 28.2 + (cy - 31) * 1.1 && cx >= 7 - 1.5 * (cy - 32.3);
     M.push(head || body ? 1 : 0);
@@ -170,13 +182,18 @@ function headerCard(th, photo, mode) {
   const shades = photoShades(photo, mode);
   const rnd = rngFrom(11);
   let g = '';
-  const step = 8.5;
-  for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
-    const s = shades[y * 40 + x];
-    const rect = `<rect x="${f1(40 + x * step)}" y="${f1(40 + y * step)}" width="7.6" height="7.6" rx="1.8" fill="${th.r7[s]}"`;
-    if (s === 0) g += rect + '/>';
-    else g += `${rect} class="pop" style="${dl(0.15 + Math.hypot(x - 20, y - 20) * 0.045 + rnd() * 0.2)}"/>`;
+  const step = 340 / N, csz = step - 0.4;
+  const diag = new Map();
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const s = shades[y * N + x];
+    const rect = `<rect x="${f1(40 + x * step)}" y="${f1(40 + y * step)}" width="${f1(csz)}" height="${f1(csz)}" rx="1.2" fill="${th.r7[s]}"/>`;
+    if (s === 0) g += rect;
+    else diag.set(x + y, (diag.get(x + y) ?? '') + rect);
   }
+  for (const [d, cells] of [...diag].sort((a, b) => a[0] - b[0])) g += `<g class="pop" style="${dl(0.1 + d * 0.0125)}">${cells}</g>`;
+  // idle effects: a light band scanning down the photo
+  const scanH = 70;
+  g += `<g clip-path="url(#pc)"><rect class="scan" x="40" y="${40 - scanH}" width="340" height="${scanH}" fill="url(#sv)" style="animation:scany 5.5s ease-in-out infinite"/></g>`;
   const name = cfg.name.toUpperCase().split('').map((ch) => GLYPH[ch]?.split(' ') ?? null);
   const cols = name.length * 6 - 1 + 2, rows = 9;
   const gx = 450, gy = 52, gw = 790, st = gw / cols, cs = st - 3.2;
@@ -191,14 +208,23 @@ function headerCard(th, photo, mode) {
   }
   const gridH = rows * st;
   const sweepW = 120;
-  c.defs = `<linearGradient id="sw"><stop offset="0" stop-color="${th.glow}" stop-opacity="0"/><stop offset=".5" stop-color="${th.glow}" stop-opacity="${mode === 'dark' ? 0.32 : 0.55}"/><stop offset="1" stop-color="${th.glow}" stop-opacity="0"/></linearGradient><clipPath id="gc"><rect x="${gx - 2}" y="${gy - 2}" width="${gw + 4}" height="${f1(gridH + 4)}"/></clipPath>`;
-  c.css = `.sweep{animation-name:sweep;animation-timing-function:ease-in-out}@keyframes sweep{0%,19%{opacity:0;transform:translateX(0)}20%{opacity:1}34%{opacity:1;transform:translateX(${gw + sweepW}px)}35%,100%{opacity:0;transform:translateX(${gw + sweepW}px)}}`;
+  // twinkling squares in the name grid (idle, never clears)
+  let tw = '';
+  for (let i = 0; i < 34; i++) {
+    const k = Math.floor(rnd() * cols), r = Math.floor(rnd() * rows);
+    if (lit.has(`${k},${r}`)) continue;
+    tw += `<rect class="tw" x="${f1(gx + k * st)}" y="${f1(gy + r * st)}" width="${f1(cs)}" height="${f1(cs)}" rx="3.2" fill="${th.ramp[i % 3 === 0 ? 3 : 2]}" style="animation-duration:${f1(2.2 + rnd() * 3)}s;animation-delay:${f1(rnd() * 5)}s"/>`;
+  }
+  const scanDef = `<linearGradient id="sv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${th.glow}" stop-opacity="0"/><stop offset=".5" stop-color="${th.glow}" stop-opacity="${mode === 'dark' ? 0.35 : 0.6}"/><stop offset="1" stop-color="${th.glow}" stop-opacity="0"/></linearGradient><clipPath id="pc"><rect x="40" y="40" width="340" height="340" rx="4"/></clipPath>`;
+  c.defs = scanDef + `<linearGradient id="sw"><stop offset="0" stop-color="${th.glow}" stop-opacity="0"/><stop offset=".5" stop-color="${th.glow}" stop-opacity="${mode === 'dark' ? 0.32 : 0.55}"/><stop offset="1" stop-color="${th.glow}" stop-opacity="0"/></linearGradient><clipPath id="gc"><rect x="${gx - 2}" y="${gy - 2}" width="${gw + 4}" height="${f1(gridH + 4)}"/></clipPath>`;
+  c.css = `@keyframes scany{0%{opacity:0;transform:translateY(0)}10%{opacity:1}65%{opacity:1;transform:translateY(${340 + scanH}px)}75%,100%{opacity:0;transform:translateY(${340 + scanH}px)}}.sweep{animation-name:sweep;animation-timing-function:ease-in-out}@keyframes sweep{0%,19%{opacity:0;transform:translateX(0)}20%{opacity:1}34%{opacity:1;transform:translateX(${gw + sweepW}px)}35%,100%{opacity:0;transform:translateX(${gw + sweepW}px)}}`;
   const lines = wrap(cfg.role, 52);
   const ry = gy + gridH + 52;
-  c.inner = g + bgc + fg +
+  const locW = cfg.location.length * 11.4;
+  c.inner = g + bgc + fg + tw +
     `<g clip-path="url(#gc)"><rect class="sweep" x="${gx - sweepW}" y="${gy}" width="${sweepW}" height="${f1(gridH)}" fill="url(#sw)"/></g>` +
     lines.map((l, i) => `<text class="b fade" x="${gx}" y="${ry + i * 34}" font-size="25" fill="${th.text}" style="${dl(2.4 + i * 0.2)}">${T(l)}</text>`).join('') +
-    `<rect class="pop" x="${gx}" y="${ry + lines.length * 34 + 6}" width="14" height="14" rx="3" fill="${th.ramp[3]}" style="${dl(2.9)}"/><text class="fade" x="${gx + 26}" y="${ry + lines.length * 34 + 18}" font-size="19" fill="${th.sub}" style="${dl(3)}">${T(cfg.location)}</text>`;
+    `<rect class="pop" x="${gx}" y="${ry + lines.length * 34 + 6}" width="14" height="14" rx="3" fill="${th.ramp[3]}" style="${dl(2.9)}"/><text class="fade" x="${gx + 26}" y="${ry + lines.length * 34 + 18}" font-size="19" fill="${th.sub}" style="${dl(3)}">${T(cfg.location)}</text><rect class="blink" x="${f1(gx + 34 + locW)}" y="${ry + lines.length * 34 + 3}" width="10" height="19" fill="${th.ramp[3]}"/>`;
   return c;
 }
 
@@ -218,10 +244,12 @@ function aboutCard(th) {
     inner += head
       ? `<circle class="pop" cx="${x0}" cy="${y}" r="8" fill="${th.bg}" stroke="${th.ramp[3]}" stroke-width="3" style="${dl(d)}"/>`
       : `<circle class="pop" cx="${x0}" cy="${y}" r="7" fill="${th.ramp[3]}" style="${dl(d)}"/>`;
+    if (head) inner += `<circle class="ring" cx="${x0}" cy="${y}" r="8" fill="none" stroke="${th.ramp[3]}" stroke-width="2"/>`;
     inner += `<g class="slide" style="${dl(d)}"><text x="${x0 + 34}" y="${y + 6}" font-size="20" fill="${th.ramp[3]}">${T(hash)}</text>`;
     let mx = x0 + 34 + 8 * 12;
     if (head) { inner += `<text class="b" x="${mx}" y="${y + 6}" font-size="20" fill="${th.ramp[3]}">${T('(HEAD -> main)')}</text>`; mx += 15 * 12; }
     inner += `<text x="${mx}" y="${y + 6}" font-size="20" fill="${th.text}">${T(it.msg)}</text><text x="${c.w - 40}" y="${y + 6}" font-size="16" text-anchor="end" fill="${th.sub}">${T(it.date)}</text></g>`;
+    if (head) inner += `<rect class="blink" x="${f1(mx + it.msg.length * 12 + 8)}" y="${y - 12}" width="11" height="22" fill="${th.ramp[3]}"/>`;
   });
   c.inner = inner;
   return c;
@@ -259,7 +287,7 @@ function stackCard(th, mode) {
   tools.forEach((t, i) => {
     const col = i % perRow, row = Math.floor(i / perRow);
     const x = 40 + col * (tw + 16), y = 84 + row * (tH + 16);
-    inner += `<g class="flip" style="${dl(0.3 + i * 0.16)}"><rect x="${f1(x)}" y="${y}" width="${f1(tw)}" height="${tH}" rx="12" fill="${mode === 'dark' ? '#1C0F10' : '#FFFFFF'}" stroke="${th.border}"/>${iconSvg(t.icon, x + tw / 2 - 20, y + 20, 40, iconColor(t.icon, th, mode), th, t.icon === 'csharp' ? 'code' : 'cloud')}<text x="${f1(x + tw / 2)}" y="${y + 96}" font-size="14" font-weight="400" text-anchor="middle" fill="${th.text}">${T(t.name)}</text></g>`;
+    inner += `<g class="flip" style="${dl(0.3 + i * 0.12)}"><rect x="${f1(x)}" y="${y}" width="${f1(tw)}" height="${tH}" rx="12" fill="${mode === 'dark' ? '#1C0F10' : '#FFFFFF'}" stroke="${th.border}"/><g class="bob" style="animation-delay:${f1((i % 8) * 0.25 + row * 0.6)}s">${iconSvg(t.icon, x + tw / 2 - 20, y + 20, 40, iconColor(t.icon, th, mode), th, ['azure', 'microsoftazure', 'amazonaws'].includes(t.icon) ? 'cloud' : 'code')}</g><text x="${f1(x + tw / 2)}" y="${y + 96}" font-size="14" font-weight="400" text-anchor="middle" fill="${th.text}">${T(t.name)}</text></g>`;
   });
   c.inner = inner;
   return c;
@@ -282,6 +310,7 @@ function statsCard(th) {
       const shade = th.r7[Math.min(6, 1 + Math.round((i / Math.max(1, n - 1)) * 5))];
       inner += `<rect class="drop" x="${cx - 28}" y="${y}" width="56" height="${bh}" rx="3" fill="${shade}" style="${dl(0.3 + k * 0.28 + i * 0.07)}"/>`;
     }
+    if (n > 0) inner += `<rect class="pulse" x="${cx - 28}" y="${base - n * (bh + gap) + gap}" width="56" height="${bh}" rx="3" fill="${th.glow}" style="animation-delay:${f1(3 + k * 0.5)}s;animation-duration:${f1(2.2 + k * 0.3)}s"/>`;
     const ty = base - n * (bh + gap) - 6;
     inner += `<text class="b fade" x="${cx}" y="${ty}" font-size="20" text-anchor="middle" fill="${th.text}" style="${dl(0.3 + k * 0.28 + n * 0.07 + 0.1)}">${T(compact(v))}</text><text x="${cx}" y="${base + 26}" font-size="14" text-anchor="middle" fill="${th.sub}">${T(label)}</text>`;
   });
@@ -311,6 +340,11 @@ function languagesCard(th) {
     const isOther = parts[pi].name === 'Other';
     inner += `<rect class="pop" x="${x}" y="${y}" width="${cell}" height="${cell}" rx="4" fill="${th.ramp[shadeIdx[pi]]}"${isOther ? ` stroke="${th.border}"` : ''} style="${dl(0.2 + i * 0.045)}"/>`;
   });
+  const lr = rngFrom(5);
+  for (let i = 0; i < 12; i++) {
+    const s = Math.floor(lr() * seq.length);
+    inner += `<rect class="tw" x="${gx + (s % 10) * st}" y="${gy + Math.floor(s / 10) * st}" width="${cell}" height="${cell}" rx="4" fill="${th.glow}" style="animation-duration:${f1(2 + lr() * 2.5)}s;animation-delay:${f1(3 + lr() * 4)}s"/>`;
+  }
   alloc.forEach((p, pi) => {
     const y = 108 + pi * 40, lx = 340;
     inner += `<g class="fade" style="${dl(0.8 + pi * 0.5)}"><rect x="${lx}" y="${y - 14}" width="18" height="18" rx="4" fill="${th.ramp[shadeIdx[pi]]}"${p.name === 'Other' ? ` stroke="${th.border}"` : ''}/><text x="${lx + 30}" y="${y}" font-size="16" fill="${th.text}">${T(p.name)}</text><text class="b" x="${c.w - 40}" y="${y}" font-size="16" text-anchor="end" fill="${th.text}">${T(p.n + '%')}</text></g>`;
@@ -349,6 +383,16 @@ function streakCard(th) {
     const [x, y] = pos(best.start + k);
     inner += `<rect class="pop" x="${x - 1.5}" y="${y - 1.5}" width="${cell + 3}" height="${cell + 3}" rx="4" fill="${th.ramp[4]}" stroke="${th.text}" stroke-width="1.5" style="${dl(2.6 + k * spread)}"/>`;
   }
+  // idle: twinkles and a scanning light band across the year
+  const sr = rngFrom(9);
+  for (let i = 0; i < 30; i++) {
+    const [x, y] = pos(Math.floor(sr() * days.length));
+    inner += `<rect class="tw" x="${x}" y="${y}" width="${cell}" height="${cell}" rx="3" fill="${th.glow}" style="animation-duration:${f1(2 + sr() * 3)}s;animation-delay:${f1(3 + sr() * 5)}s"/>`;
+  }
+  const gwid = 53 * st;
+  c.defs = `<linearGradient id="sh"><stop offset="0" stop-color="${th.glow}" stop-opacity="0"/><stop offset=".5" stop-color="${th.glow}" stop-opacity=".45"/><stop offset="1" stop-color="${th.glow}" stop-opacity="0"/></linearGradient><clipPath id="cg"><rect x="${gx}" y="${gy}" width="${gwid}" height="${7 * st}"/></clipPath>`;
+  c.css = `@keyframes scanx{0%{opacity:0;transform:translateX(0)}8%{opacity:1}55%{opacity:1;transform:translateX(${gwid + 90}px)}62%,100%{opacity:0;transform:translateX(${gwid + 90}px)}}`;
+  inner += `<g clip-path="url(#cg)"><rect class="scan" x="${gx - 90}" y="${gy}" width="90" height="${7 * st}" fill="url(#sh)" style="animation:scanx 7s ease-in-out infinite 3s"/></g>`;
   // legend
   const ly = gy + 7 * st + 28;
   inner += `<text x="${gx}" y="${ly + 11}" font-size="13" fill="${th.sub}">${T('less')}</text>` + [0, 1, 2, 3, 4].map((i) => `<rect x="${gx + 42 + i * 19}" y="${ly}" width="14" height="14" rx="3" fill="${th.ramp[i]}"/>`).join('') + `<text x="${gx + 42 + 5 * 19 + 6}" y="${ly + 11}" font-size="13" fill="${th.sub}">${T('more')}</text>`;
@@ -380,7 +424,7 @@ function projectCard(th, p, idx) {
   const lines = wrap(p.desc, 56).slice(0, 3);
   let inner = `<rect x="40" y="36" width="14" height="14" rx="3" fill="${th.ramp[3]}"/><text class="b" x="64" y="49" font-size="20" fill="${th.text}">${T(p.name.length > 38 ? p.name.slice(0, 37) + '~' : p.name)}</text>`;
   lines.forEach((l, i) => (inner += `<text class="fade" x="40" y="${88 + i * 24}" font-size="15" fill="${th.sub}" style="${dl(0.3 + i * 0.25)}">${T(l)}</text>`));
-  inner += `<circle cx="48" cy="170" r="6" fill="${th.ramp[3]}"/><text x="62" y="175" font-size="14" fill="${th.text}">${T(p.lang)}</text>`;
+  inner += `<circle class="ring" cx="48" cy="170" r="6" fill="none" stroke="${th.ramp[3]}" stroke-width="1.5" style="animation-delay:${f1(idx * 0.5)}s"/><circle cx="48" cy="170" r="6" fill="${th.ramp[3]}"/><text x="62" y="175" font-size="14" fill="${th.text}">${T(p.lang)}</text>`;
   let tx = 62 + p.lang.length * 8.6 + 28;
   p.tags.forEach((tg, i) => {
     const w = tg.length * 8.4 + 22;
@@ -394,14 +438,15 @@ function projectCard(th, p, idx) {
 function linkCard(th, l, i) {
   const c = newCard(300, 84, 12, `${l.label}`);
   const T = c.T;
-  const slug = { github: 'github', linkedin: 'linkedin', instagram: 'instagram', email: null }[l.type];
+  const slug = { github: 'github', linkedin: 'linkedin', instagram: 'instagram', facebook: 'facebook', email: null }[l.type];
   const col = th.text;
   let ic;
+  const letter = { linkedin: 'in', facebook: 'f' }[l.type];
   if (l.type === 'email') ic = `<path transform="translate(40 30) scale(1.0)" d="${lineIcons.mail}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
   else if (findIcon(slug)) ic = iconSvg(slug, 40, 30, 24, col, th);
-  else if (l.type === 'linkedin') ic = `<rect x="40" y="30" width="24" height="24" rx="5" fill="${col}"/><text class="b" x="52" y="48" font-size="14" text-anchor="middle" fill="${th.bg}">${T('in')}</text>`;
+  else if (letter) ic = `<rect x="40" y="30" width="24" height="24" rx="5" fill="${col}"/><text class="b" x="52" y="48" font-size="15" text-anchor="middle" fill="${th.bg}">${T(letter)}</text>`;
   else ic = iconSvg(slug, 40, 30, 24, col, th);
-  c.inner = `<g class="pop" style="${dl(0.2 + i * 0.15)}">${ic}<text class="b" x="80" y="49" font-size="19" fill="${th.text}">${T(l.label)}</text></g><rect x="${c.w - 54}" y="35" width="14" height="14" rx="3" fill="${th.ramp[3]}"/>`;
+  c.inner = `<g class="pop" style="${dl(0.2 + i * 0.15)}"><g class="bob" style="animation-delay:${f1(i * 0.4)}s">${ic}</g><text class="b" x="80" y="49" font-size="19" fill="${th.text}">${T(l.label)}</text></g><rect class="ring" x="${c.w - 54}" y="35" width="14" height="14" rx="3" fill="none" stroke="${th.ramp[3]}" stroke-width="1.5" style="animation-delay:${f1(i * 0.45)}s"/><rect x="${c.w - 54}" y="35" width="14" height="14" rx="3" fill="${th.ramp[3]}"/>`;
   return c;
 }
 
@@ -413,7 +458,13 @@ function footerCard(th) {
   for (let i = 0; i < n; i++) {
     inner += `<rect x="${f1(40 + i * st)}" y="78" width="19" height="19" rx="4" fill="${th.ramp[0]}"/><rect class="pop" x="${f1(40 + i * st)}" y="78" width="19" height="19" rx="4" fill="${th.r7[Math.min(6, 2 + Math.floor((i / n) * 5))]}" style="${dl(0.9 + i * 0.05)}"/>`;
   }
-  inner += `<text class="fade" x="40" y="138" font-size="18" fill="${th.sub}" style="${dl(3.6)}">${T('Everything up-to-date')}</text><rect class="pop" x="${c.w - 54}" y="124" width="14" height="14" rx="3" fill="${th.ramp[3]}" style="${dl(3.8)}"/>`;
+  c.defs = `<linearGradient id="fs"><stop offset="0" stop-color="${th.glow}" stop-opacity="0"/><stop offset=".5" stop-color="${th.glow}" stop-opacity=".5"/><stop offset="1" stop-color="${th.glow}" stop-opacity="0"/></linearGradient><clipPath id="fb"><rect x="40" y="78" width="${f1(n * st)}" height="19"/></clipPath>`;
+  c.css = `@keyframes shim{0%{opacity:0;transform:translateX(0)}10%{opacity:1}60%{opacity:1;transform:translateX(${f1(n * st + 100)}px)}70%,100%{opacity:0;transform:translateX(${f1(n * st + 100)}px)}}`;
+  inner += `<g clip-path="url(#fb)"><rect class="scan" x="-60" y="78" width="100" height="19" fill="url(#fs)" style="animation:shim 4.5s ease-in-out infinite 4s"/></g>`;
+  const eu = 'Everything up-to-date';
+  inner += `<text class="fade" x="40" y="138" font-size="18" fill="${th.sub}" style="${dl(3.6)}">${T(eu)}</text><rect class="blink" x="${f1(40 + eu.length * 10.8 + 8)}" y="122" width="10" height="19" fill="${th.ramp[3]}"/>`;
+  const q = '"Talk is cheap. Show me the code." - Linus Torvalds';
+  inner += `<text class="fade" x="${c.w - 40}" y="138" font-size="15" text-anchor="end" fill="${th.sub}" style="${dl(4)}">${T(q)}</text>`;
   c.inner = inner;
   return c;
 }
@@ -438,6 +489,11 @@ await emit('stack', stackCard);
 await emit('stats', statsCard);
 await emit('languages', languagesCard);
 await emit('streak', streakCard);
+await emit('games', (th) => {
+  const c = newCard(1280, 92, 12, 'Contribution games');
+  c.inner = heading(c, th, 'games', 'git log --graph --pretty=game') + `<text class="fade" x="40" y="76" font-size="14" fill="${th.sub}" style="${dl(0.4)}">${c.T('My commit history, but make it a game.')}</text>`;
+  return c;
+});
 await emit('projects', projectsHead);
 for (let i = 0; i < cfg.projects.length; i++) await emit(`project-${i + 1}`, (th) => projectCard(th, cfg.projects[i], i));
 const links = cfg.links.filter((l) => l.url && l.url.trim());
@@ -455,11 +511,15 @@ L.push(pic('about', 'About me, written as a git log', '100%'));
 L.push(pic('stack', `Tech stack: ${cfg.stack.map((s) => s.name).join(', ')}`, '100%'));
 L.push(`${pic('stats', 'GitHub stats: commits, pull requests, issues, stars and repos', '49%')}\n${pic('languages', 'Languages used, as a grid of 100 squares', '49%')}`);
 L.push(pic('streak', 'Contribution streak over the last year', '100%'));
+const OUTB = `https://raw.githubusercontent.com/${cfg.username}/${cfg.username}/output`;
+L.push(pic('games', 'Contribution games', '100%'));
+L.push(`<picture><source media="(prefers-color-scheme: dark)" srcset="${OUTB}/github-snake-dark.svg"><img src="${OUTB}/github-snake.svg" alt="A snake eating my contribution graph" width="100%"></picture>`);
+L.push(`<img src="${OUTB}/space-shooter.gif" alt="A space shooter blasting through my contribution graph" width="100%">`);
 L.push(pic('projects', 'Projects', '100%'));
 for (let i = 0; i < cfg.projects.length; i += 2) {
   L.push(cfg.projects.slice(i, i + 2).map((p, j) => pic(`project-${i + j + 1}`, `${p.name}: ${p.desc}`, '49%', p.url)).join('\n'));
 }
-L.push(links.map((l) => pic(`link-${l.type}`, l.label, '23%', l.url)).join('\n'));
+L.push(links.map((l) => pic(`link-${l.type}`, l.label, links.length === 4 ? '23%' : `${Math.floor(94 / links.length)}%`, l.url)).join('\n'));
 L.push(pic('footer', 'git push origin main. Everything up-to-date.', '100%'));
 await fs.writeFile(P('README.md'), L.join('\n\n') + '\n');
 

@@ -26,7 +26,7 @@ http.createServer(async (req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
   if (url === '/' || url === '/index.html') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(page); }
   const file = path.join(root, url);
-  if (!file.startsWith(path.join(root, 'profile', 'cards'))) { res.writeHead(404); return res.end('not found'); }
+  if (!file.startsWith(path.join(root, "profile", "cards"))) { res.writeHead(404); return res.end('not found'); }
   try { const b = await fs.readFile(file); res.writeHead(200, { 'content-type': types[path.extname(file)] ?? 'application/octet-stream' }); res.end(b); }
   catch { res.writeHead(404); res.end('not found'); }
 }).listen(4173, () => console.log('Preview: http://localhost:4173'));

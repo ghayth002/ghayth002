@@ -2,19 +2,27 @@
   "username": "ghayth002",
   "name": "GHAYTH",
   "role": "Backend and DevOps engineer building APIs, CI/CD pipelines and AI automation",
-  "location": "Tunisia",
+  "location": "ESPRIT, Tunisia",
   "about": [
     {
-      "msg": "building NestJS backends and the pipelines that ship them",
+      "msg": "building SeekMake, a microservices platform on Azure",
       "date": "today"
     },
     {
-      "msg": "hardening CI/CD, Docker and cloud deployments",
+      "msg": "shipping NestJS backends and blue/green CI/CD pipelines",
       "date": "this week"
+    },
+    {
+      "msg": "wiring AI features, text-to-CAD included, into the platform",
+      "date": "this month"
     },
     {
       "msg": "shipped CareerForge-AI, a job hunt assistant on free LLMs",
       "date": "last month"
+    },
+    {
+      "msg": "learning Flutter, Dart and cloud architecture",
+      "date": "2025"
     },
     {
       "msg": "init: started pushing code to GitHub",
@@ -43,12 +51,36 @@
       "icon": "angular"
     },
     {
+      "name": "React",
+      "icon": "react"
+    },
+    {
       "name": "Python",
       "icon": "python"
     },
     {
+      "name": "Java",
+      "icon": "openjdk"
+    },
+    {
+      "name": "Spring Boot",
+      "icon": "springboot"
+    },
+    {
+      "name": "Symfony",
+      "icon": "symfony"
+    },
+    {
+      "name": "Flutter",
+      "icon": "flutter"
+    },
+    {
       "name": "MongoDB",
       "icon": "mongodb"
+    },
+    {
+      "name": "MySQL",
+      "icon": "mysql"
     },
     {
       "name": "Docker",
@@ -59,12 +91,20 @@
       "icon": "kubernetes"
     },
     {
+      "name": "Azure",
+      "icon": "microsoftazure"
+    },
+    {
       "name": "GitLab",
       "icon": "gitlab"
     },
     {
       "name": "GitHub Actions",
       "icon": "githubactions"
+    },
+    {
+      "name": "Jenkins",
+      "icon": "jenkins"
     },
     {
       "name": "Grafana",
@@ -140,18 +180,22 @@
     {
       "type": "linkedin",
       "label": "LinkedIn",
-      "url": ""
+      "url": "https://linkedin.com/in/ghayth-weslati"
     },
     {
       "type": "instagram",
       "label": "Instagram",
-      "url": ""
+      "url": "https://instagram.com/we_ghayyyyyyyyyth"
+    },
+    {
+      "type": "facebook",
+      "label": "Facebook",
+      "url": "https://fb.com/ghayth-weslati"
     },
     {
       "type": "email",
       "label": "Email",
-      "url": ""
+      "url": "mailto:ghaythweslaty10@gmail.com"
     }
-  ],
-  "_notes": "A link with an empty url is skipped. Fill in linkedin / instagram / email (mailto:you@example.com) and run: npm run build"
+  ]
 }
