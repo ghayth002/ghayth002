@@ -1,0 +1,157 @@
+{
+  "username": "ghayth002",
+  "name": "GHAYTH",
+  "role": "Backend and DevOps engineer building APIs, CI/CD pipelines and AI automation",
+  "location": "Tunisia",
+  "about": [
+    {
+      "msg": "building NestJS backends and the pipelines that ship them",
+      "date": "today"
+    },
+    {
+      "msg": "hardening CI/CD, Docker and cloud deployments",
+      "date": "this week"
+    },
+    {
+      "msg": "shipped CareerForge-AI, a job hunt assistant on free LLMs",
+      "date": "last month"
+    },
+    {
+      "msg": "init: started pushing code to GitHub",
+      "date": "2022"
+    }
+  ],
+  "stack": [
+    {
+      "name": "TypeScript",
+      "icon": "typescript"
+    },
+    {
+      "name": "JavaScript",
+      "icon": "javascript"
+    },
+    {
+      "name": "Node.js",
+      "icon": "nodedotjs"
+    },
+    {
+      "name": "NestJS",
+      "icon": "nestjs"
+    },
+    {
+      "name": "Angular",
+      "icon": "angular"
+    },
+    {
+      "name": "Python",
+      "icon": "python"
+    },
+    {
+      "name": "MongoDB",
+      "icon": "mongodb"
+    },
+    {
+      "name": "Docker",
+      "icon": "docker"
+    },
+    {
+      "name": "Kubernetes",
+      "icon": "kubernetes"
+    },
+    {
+      "name": "GitLab",
+      "icon": "gitlab"
+    },
+    {
+      "name": "GitHub Actions",
+      "icon": "githubactions"
+    },
+    {
+      "name": "Grafana",
+      "icon": "grafana"
+    },
+    {
+      "name": "n8n",
+      "icon": "n8n"
+    },
+    {
+      "name": "Nginx",
+      "icon": "nginx"
+    },
+    {
+      "name": "Linux",
+      "icon": "linux"
+    },
+    {
+      "name": "Git",
+      "icon": "git"
+    }
+  ],
+  "projects": [
+    {
+      "name": "CareerForge-AI",
+      "url": "https://github.com/ghayth002/CareerForge-AI",
+      "desc": "AI-powered job discovery and application assistant built on free LLMs and n8n.",
+      "lang": "Python",
+      "tags": [
+        "AI",
+        "n8n",
+        "LLM"
+      ]
+    },
+    {
+      "name": "AI-powered-email-workflow",
+      "url": "https://github.com/ghayth002/AI-powered-email-workflow",
+      "desc": "Email automation that reads, classifies and answers messages with n8n and LLMs.",
+      "lang": "n8n",
+      "tags": [
+        "automation",
+        "n8n",
+        "LLM"
+      ]
+    },
+    {
+      "name": "Bus-Route-Recommendation-System",
+      "url": "https://github.com/ghayth002/Bus-Route-Recommendation-System",
+      "desc": "A recommender that suggests the best bus route for a trip.",
+      "lang": "Python",
+      "tags": [
+        "python",
+        "recommender"
+      ]
+    },
+    {
+      "name": "Portfolio",
+      "url": "https://github.com/ghayth002/Portfolio",
+      "desc": "My personal portfolio website.",
+      "lang": "CSS",
+      "tags": [
+        "web",
+        "css"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "type": "github",
+      "label": "GitHub",
+      "url": "https://github.com/ghayth002"
+    },
+    {
+      "type": "linkedin",
+      "label": "LinkedIn",
+      "url": ""
+    },
+    {
+      "type": "instagram",
+      "label": "Instagram",
+      "url": ""
+    },
+    {
+      "type": "email",
+      "label": "Email",
+      "url": ""
+    }
+  ],
+  "_notes": "A link with an empty url is skipped. Fill in linkedin / instagram / email (mailto:you@example.com) and run: npm run build"
+}
