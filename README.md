@@ -2,6 +2,12 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg"><img src="profile/cards/header-light.svg" alt="GHAYTH: Backend and DevOps engineer building APIs, CI/CD pipelines and AI automation. ESPRIT, Tunisia." width="100%"></picture>
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/impact-dark.svg"><img src="profile/cards/impact-light.svg" alt="12 s to 135 ms. 78 MCP tools for AI assistants, 15+ services moved to Azure, 39 pipelines moved to GitLab CI, 55% less security alert noise" width="100%"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/pipeline-dark.svg"><img src="profile/cards/pipeline-light.svg" alt="A vulnerable build is blocked by the security scan, the fixed one is deployed blue/green" width="100%"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/live-dark.svg"><img src="profile/cards/live-light.svg" alt="Requests flowing through a gateway to blue and green versions of an API, with zero downtime" width="100%"></picture>
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><img src="profile/cards/about-light.svg" alt="About me, written as a git log" width="100%"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><img src="profile/cards/stack-light.svg" alt="Tech stack: TypeScript, JavaScript, Node.js, NestJS, Angular, React, Python, Java, Spring Boot, Symfony, Flutter, MongoDB, MySQL, Docker, Kubernetes, Azure, GitLab, GitHub Actions, Jenkins, Grafana, n8n, Nginx, Linux, Git" width="100%"></picture>
@@ -25,10 +31,11 @@
 <a href="https://github.com/ghayth002/Bus-Route-Recommendation-System"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-3-dark.svg"><img src="profile/cards/project-3-light.svg" alt="Bus-Route-Recommendation-System: A recommender that suggests the best bus route for a trip." width="49%"></picture></a>
 <a href="https://github.com/ghayth002/Portfolio"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-4-dark.svg"><img src="profile/cards/project-4-light.svg" alt="Portfolio: My personal portfolio website." width="49%"></picture></a>
 
-<a href="https://github.com/ghayth002"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-github-dark.svg"><img src="profile/cards/link-github-light.svg" alt="GitHub" width="18%"></picture></a>
-<a href="https://linkedin.com/in/ghayth-weslati"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-linkedin-dark.svg"><img src="profile/cards/link-linkedin-light.svg" alt="LinkedIn" width="18%"></picture></a>
-<a href="https://instagram.com/we_ghayyyyyyyyyth"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-instagram-dark.svg"><img src="profile/cards/link-instagram-light.svg" alt="Instagram" width="18%"></picture></a>
-<a href="https://fb.com/ghayth-weslati"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-facebook-dark.svg"><img src="profile/cards/link-facebook-light.svg" alt="Facebook" width="18%"></picture></a>
-<a href="mailto:ghaythweslaty10@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-email-dark.svg"><img src="profile/cards/link-email-light.svg" alt="Email" width="18%"></picture></a>
+<a href="https://oueslati-ghaith.onrender.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-portfolio-dark.svg"><img src="profile/cards/link-portfolio-light.svg" alt="Portfolio" width="15%"></picture></a>
+<a href="https://github.com/ghayth002"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-github-dark.svg"><img src="profile/cards/link-github-light.svg" alt="GitHub" width="15%"></picture></a>
+<a href="https://linkedin.com/in/ghayth-weslati"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-linkedin-dark.svg"><img src="profile/cards/link-linkedin-light.svg" alt="LinkedIn" width="15%"></picture></a>
+<a href="https://instagram.com/we_ghayyyyyyyyyth"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-instagram-dark.svg"><img src="profile/cards/link-instagram-light.svg" alt="Instagram" width="15%"></picture></a>
+<a href="https://fb.com/ghayth-weslati"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-facebook-dark.svg"><img src="profile/cards/link-facebook-light.svg" alt="Facebook" width="15%"></picture></a>
+<a href="mailto:ghaythweslaty10@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-email-dark.svg"><img src="profile/cards/link-email-light.svg" alt="Email" width="15%"></picture></a>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/footer-dark.svg"><img src="profile/cards/footer-light.svg" alt="git push origin main. Everything up-to-date." width="100%"></picture>

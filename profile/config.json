@@ -9,12 +9,12 @@
       "date": "today"
     },
     {
-      "msg": "shipping NestJS backends and blue/green CI/CD pipelines",
-      "date": "this week"
+      "msg": "built an MCP server so AI assistants can run a shop",
+      "date": "this year"
     },
     {
-      "msg": "wiring AI features, text-to-CAD included, into the platform",
-      "date": "this month"
+      "msg": "shipping NestJS backends and blue/green CI/CD pipelines",
+      "date": "this week"
     },
     {
       "msg": "shipped CareerForge-AI, a job hunt assistant on free LLMs",
@@ -173,6 +173,11 @@
   ],
   "links": [
     {
+      "type": "portfolio",
+      "label": "Portfolio",
+      "url": "https://oueslati-ghaith.onrender.com"
+    },
+    {
       "type": "github",
       "label": "GitHub",
       "url": "https://github.com/ghayth002"
@@ -197,5 +202,34 @@
       "label": "Email",
       "url": "mailto:ghaythweslaty10@gmail.com"
     }
+  ],
+  "impact": {
+    "before": "12 s",
+    "after": "135 ms",
+    "caption": "p99 of one endpoint, before and after, in load tests",
+    "numbers": [
+      [
+        "78",
+        "MCP tools for AI assistants"
+      ],
+      [
+        "15+",
+        "services moved to Azure"
+      ],
+      [
+        "39",
+        "pipelines moved to GitLab CI"
+      ],
+      [
+        "55%",
+        "less security alert noise"
+      ]
+    ]
+  },
+  "typing": [
+    "I build NestJS APIs that answer fast",
+    "I ship them through secure pipelines",
+    "I connect AI assistants to real products",
+    "I automate the boring work with n8n"
   ]
 }

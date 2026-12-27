@@ -218,13 +218,22 @@ function headerCard(th, photo, mode) {
   const scanDef = `<linearGradient id="sv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${th.glow}" stop-opacity="0"/><stop offset=".5" stop-color="${th.glow}" stop-opacity="${mode === 'dark' ? 0.35 : 0.6}"/><stop offset="1" stop-color="${th.glow}" stop-opacity="0"/></linearGradient><clipPath id="pc"><rect x="40" y="40" width="340" height="340" rx="4"/></clipPath>`;
   c.defs = scanDef + `<linearGradient id="sw"><stop offset="0" stop-color="${th.glow}" stop-opacity="0"/><stop offset=".5" stop-color="${th.glow}" stop-opacity="${mode === 'dark' ? 0.32 : 0.55}"/><stop offset="1" stop-color="${th.glow}" stop-opacity="0"/></linearGradient><clipPath id="gc"><rect x="${gx - 2}" y="${gy - 2}" width="${gw + 4}" height="${f1(gridH + 4)}"/></clipPath>`;
   c.css = `@keyframes scany{0%{opacity:0;transform:translateY(0)}10%{opacity:1}65%{opacity:1;transform:translateY(${340 + scanH}px)}75%,100%{opacity:0;transform:translateY(${340 + scanH}px)}}.sweep{animation-name:sweep;animation-timing-function:ease-in-out}@keyframes sweep{0%,19%{opacity:0;transform:translateX(0)}20%{opacity:1}34%{opacity:1;transform:translateX(${gw + sweepW}px)}35%,100%{opacity:0;transform:translateX(${gw + sweepW}px)}}`;
-  const lines = wrap(cfg.role, 52);
+  const lines = ['Backend and DevOps engineer'];
   const ry = gy + gridH + 52;
   const locW = cfg.location.length * 11.4;
   c.inner = g + bgc + fg + tw +
     `<g clip-path="url(#gc)"><rect class="sweep" x="${gx - sweepW}" y="${gy}" width="${sweepW}" height="${f1(gridH)}" fill="url(#sw)"/></g>` +
     lines.map((l, i) => `<text class="b fade" x="${gx}" y="${ry + i * 34}" font-size="25" fill="${th.text}" style="${dl(2.4 + i * 0.2)}">${T(l)}</text>`).join('') +
-    `<rect class="pop" x="${gx}" y="${ry + lines.length * 34 + 6}" width="14" height="14" rx="3" fill="${th.ramp[3]}" style="${dl(2.9)}"/><text class="fade" x="${gx + 26}" y="${ry + lines.length * 34 + 18}" font-size="19" fill="${th.sub}" style="${dl(3)}">${T(cfg.location)}</text><rect class="blink" x="${f1(gx + 34 + locW)}" y="${ry + lines.length * 34 + 3}" width="10" height="19" fill="${th.ramp[3]}"/>`;
+    `<rect class="pop" x="${gx}" y="${ry + lines.length * 34 + 30}" width="14" height="14" rx="3" fill="${th.ramp[3]}" style="${dl(2.9)}"/><text class="fade" x="${gx + 26}" y="${ry + lines.length * 34 + 42}" font-size="19" fill="${th.sub}" style="${dl(3)}">${T(cfg.location)}</text><rect class="blink" x="${f1(gx + 34 + locW)}" y="${ry + lines.length * 34 + 27}" width="10" height="19" fill="${th.ramp[3]}"/>`;
+  // phrases take turns: a background-coloured cover slides off each one, letter by letter
+  const slot = 3.5, total = cfg.typing.length * slot, cw = 13.2;
+  cfg.typing.forEach((phrase, i) => {
+    const n = phrase.length, w = n * cw, a = (i / cfg.typing.length) * 100, share = 100 / cfg.typing.length;
+    const typed = a + share * 0.55, end = a + share - 0.5;
+    c.css += `.ph${i}{animation:ph${i} ${total}s steps(1) infinite}@keyframes ph${i}{0%{opacity:${i ? 0 : 1}}${i ? `${f1(a)}%{opacity:1}` : ''}${f1(end)}%,100%{opacity:0}}.cv${i}{animation:cv${i} ${total}s infinite}@keyframes cv${i}{0%{transform:translateX(0);animation-timing-function:step-end}${f1(a + 0.01)}%{transform:translateX(0);animation-timing-function:steps(${n})}${f1(typed)}%,100%{transform:translateX(${f1(w)}px)}}`;
+    const y = ry + 36;
+    c.inner += `<g class="ph${i}" opacity="${i ? 0 : 1}"><text x="${gx}" y="${y}" font-size="22" fill="${th.ramp[3]}">${T(phrase)}</text><g class="cv${i}" style="transform:translateX(${f1(w)}px)"><rect x="${gx}" y="${y - 22}" width="${f1(790 - w > 0 ? w + 2 : w)}" height="30" fill="${th.bg}"/><rect class="blink" x="${gx + 2}" y="${y - 19}" width="11" height="23" fill="${th.ramp[3]}"/></g></g>`;
+  });
   return c;
 }
 
@@ -279,17 +288,25 @@ function iconColor(slug, th, mode) {
 }
 
 function stackCard(th, mode) {
-  const tools = cfg.stack, perRow = 8, tw = (1200 - 7 * 16) / 8, tH = 118;
+  const tools = cfg.stack, perRow = 8, tw = 150, tH = 108, step = tw + 16;
   const rows = Math.ceil(tools.length / perRow);
   const c = newCard(1280, 84 + rows * (tH + 16) + 12, 13, 'Tech stack');
   const T = c.T;
   let inner = heading(c, th, 'stack', `ls ~/stack | wc -l   ${tools.length}`);
-  tools.forEach((t, i) => {
-    const col = i % perRow, row = Math.floor(i / perRow);
-    const x = 40 + col * (tw + 16), y = 84 + row * (tH + 16);
-    inner += `<g class="flip" style="${dl(0.3 + i * 0.12)}"><rect x="${f1(x)}" y="${y}" width="${f1(tw)}" height="${tH}" rx="12" fill="${mode === 'dark' ? '#1C0F10' : '#FFFFFF'}" stroke="${th.border}"/><g class="bob" style="animation-delay:${f1((i % 8) * 0.25 + row * 0.6)}s">${iconSvg(t.icon, x + tw / 2 - 20, y + 20, 40, iconColor(t.icon, th, mode), th, ['azure', 'microsoftazure', 'amazonaws'].includes(t.icon) ? 'cloud' : 'code')}</g><text x="${f1(x + tw / 2)}" y="${y + 96}" font-size="14" font-weight="400" text-anchor="middle" fill="${th.text}">${T(t.name)}</text></g>`;
-  });
-  c.inner = inner;
+  let body = '';
+  for (let row = 0; row < rows; row++) {
+    const set = tools.slice(row * perRow, (row + 1) * perRow), span = set.length * step, y = 84 + row * (tH + 16);
+    let tiles = '';
+    [...set, ...set, ...set].slice(0, set.length + 9).forEach((t, i) => {
+      const x = 40 + i * step;
+      tiles += `<rect x="${x}" y="${y}" width="${tw}" height="${tH}" rx="12" fill="${mode === 'dark' ? '#1C0F10' : '#FFFFFF'}" stroke="${th.border}"/>${iconSvg(t.icon, x + tw / 2 - 20, y + 18, 40, iconColor(t.icon, th, mode), th, ['azure', 'microsoftazure', 'amazonaws'].includes(t.icon) ? 'cloud' : 'code')}<text x="${x + tw / 2}" y="${y + 88}" font-size="14" text-anchor="middle" fill="${th.text}">${T(t.name)}</text>`;
+    });
+    const [from, to] = row % 2 ? [-span, 0] : [0, -span];
+    c.css = (c.css ?? '') + `.belt${row}{animation:belt${row} ${24 + row * 4}s linear infinite}@keyframes belt${row}{from{transform:translateX(${from}px)}to{transform:translateX(${to}px)}}`;
+    body += `<g class="belt${row}">${tiles}</g>`;
+  }
+  c.defs = `<clipPath id="belts"><rect x="16" y="70" width="${c.w - 32}" height="${c.h - 80}"/></clipPath>`;
+  c.inner = inner + `<g clip-path="url(#belts)">${body}</g>`;
   return c;
 }
 
@@ -412,6 +429,96 @@ function streakCard(th) {
   return c;
 }
 
+function impactCard(th) {
+  const m = cfg.impact;
+  const c = newCard(1280, 442, 16, `Impact: ${m.before} to ${m.after}. ` + m.numbers.map((n) => n.join(' ')).join(', '));
+  const T = c.T;
+  let inner = heading(c, th, 'impact', 'git diff --stat production');
+  const n = 48, st = 20, gx = 150;
+  [['before', m.before, 82], ['after', m.after, 130]].forEach(([label, value, y], row) => {
+    inner += `<text class="b" x="40" y="${y + 22}" font-size="18" fill="${th.text}">${T(label)}</text>`;
+    for (let i = 0; i < n; i++) {
+      const x = gx + i * st;
+      inner += `<rect x="${x}" y="${y}" width="16" height="30" rx="4" fill="${th.ramp[0]}"/>`;
+      // the slow row really takes 12 seconds to fill, the fast one is instant
+      if (row === 0 || i < 2) inner += `<rect class="pop" x="${x}" y="${y}" width="16" height="30" rx="4" fill="${row ? th.ramp[3] : th.ramp[2]}" style="${dl(0.5 + (row ? i * 0.07 : i * 0.25))}"/>`;
+    }
+    inner += `<text class="b" x="${c.w - 40}" y="${y + 24}" font-size="26" text-anchor="end" fill="${row ? th.ramp[3] : th.text}">${T(value)}</text>`;
+  });
+  inner += `<text x="${gx}" y="190" font-size="14" fill="${th.sub}">${T(m.caption)}</text>`;
+  const w = (1200 - 3 * 16) / 4;
+  m.numbers.forEach(([num, label], i) => {
+    const x = 40 + i * (w + 16);
+    inner += `<g class="flip" style="${dl(0.4 + i * 0.3)}"><rect x="${f1(x)}" y="214" width="${f1(w)}" height="190" rx="14" fill="${th.ramp[0]}"/><text class="b" x="${f1(x + w / 2)}" y="304" font-size="64" text-anchor="middle" fill="${th.ramp[3]}">${T(num)}</text>`;
+    wrap(label, 22).forEach((l, j) => (inner += `<text x="${f1(x + w / 2)}" y="${346 + j * 22}" font-size="16" text-anchor="middle" fill="${th.text}">${T(l)}</text>`));
+    inner += `</g><rect class="pulse" x="${f1(x)}" y="214" width="${f1(w)}" height="190" rx="14" fill="none" stroke="${th.ramp[3]}" stroke-width="2.5" style="animation-delay:${f1(i * 0.6)}s"/>`;
+  });
+  c.inner = inner;
+  return c;
+}
+
+// Two runs: the first is blocked by the security scan, the second ships.
+function pipelineCard(th) {
+  const c = newCard(1280, 300, 12, 'My pipeline: commit, build, test, security scan, deploy, monitor. A vulnerable build is blocked, the fixed one ships.');
+  const T = c.T;
+  const stages = [['commit', 'git push'], ['build', 'docker'], ['test', 'unit + e2e'], ['scan', 'ZAP + Trivy'], ['deploy', 'blue/green'], ['monitor', 'Grafana']];
+  const step = 206, bw = 170;
+  const run1 = [0, 8, 16, 24], run2 = [46, 53, 60, 67, 75, 83];
+  let css = '';
+  const show = (name, a, b) => {
+    css += `.${name}{animation:${name} 12s linear infinite}@keyframes ${name}{0%{opacity:${a === 0 ? 1 : 0}}${a ? `${a - 0.1}%{opacity:0}` : ''}${a}%,${b}%{opacity:1}${b + 2}%,100%{opacity:0}}`;
+    return name;
+  };
+  let inner = heading(c, th, 'pipeline', 'gitlab-ci run');
+  inner += `<rect x="${40 + bw / 2}" y="197" width="${step * 5}" height="4" rx="2" fill="${th.ramp[1]}"/>`;
+  stages.forEach(([name, tool], i) => {
+    const x = 40 + i * step, mid = x + bw / 2;
+    const box = (fill, stroke, ink, sub) => `<rect x="${x}" y="76" width="${bw}" height="90" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/><text class="b" x="${mid}" y="117" font-size="21" text-anchor="middle" fill="${ink}">${T(name)}</text><text x="${mid}" y="145" font-size="14" text-anchor="middle" fill="${sub}">${T(tool)}</text>`;
+    inner += box(th.ramp[0], th.border, th.text, th.sub);
+    inner += `<circle cx="${mid}" cy="199" r="8" fill="${th.bg}" stroke="${th.ramp[3]}" stroke-width="3"/>`;
+    const lit = box('#E1141A', '#E1141A', '#FFFFFF', '#FFE1DE');
+    if (i < 3) inner += `<g opacity="0" class="${show(`a${i}`, run1[i], 42)}">${lit}</g>`;
+    if (i === 3) inner += `<g opacity="0" class="${show('fail', run1[3], 42)}">${box(th.bg, th.ramp[3], th.ramp[3], th.ramp[3])}<path d="M${mid - 9} 190l18 18M${mid + 9} 190l-18 18" stroke="${th.text}" stroke-width="5" stroke-linecap="round"/></g>`;
+    inner += `<g opacity="0" class="${show(`b${i}`, run2[i], 95)}">${lit}<circle cx="${mid}" cy="199" r="8" fill="${th.ramp[3]}"/></g>`;
+  });
+  const move = (keys) => keys.map(([p, i, o]) => `${p}%{transform:translateX(${i * step}px);opacity:${o}}`).join('');
+  css += `.pk{animation:pk 12s ease-in-out infinite}@keyframes pk{${move([[0, 0, 1], [8, 1, 1], [16, 2, 1], [24, 3, 1], [30, 3, 0], [45, 0, 0], [46, 0, 1], [53, 1, 1], [60, 2, 1], [67, 3, 1], [75, 4, 1], [83, 5, 1], [95, 5, 1], [97, 5, 0], [100, 0, 0]])}}`;
+  inner += `<rect class="pk" x="${40 + bw / 2 - 13}" y="186" width="26" height="26" rx="7" fill="${th.ramp[4]}" stroke="${th.text}" stroke-width="2"/>`;
+  [['$ scan: vulnerable dependency found, pipeline blocked', 24, 42], ['$ dependency updated, pushed again', 46, 72], ['$ deployed blue/green with zero downtime', 75, 95]].forEach(([msg, a, b], i) => {
+    inner += `<text opacity="0" class="b ${show(`m${i}`, a, b)}" x="40" y="260" font-size="19" fill="${i === 0 ? th.ramp[3] : th.text}">${T(msg)}</text>`;
+  });
+  // still picture for visitors who turn animations off: the successful run
+  css += '@media (prefers-reduced-motion:reduce){.b0,.b1,.b2,.b3,.b4,.b5,.m2{opacity:1}.pk{transform:translateX(1030px)}}';
+  c.css = css;
+  c.inner = inner;
+  return c;
+}
+
+function liveCard(th) {
+  const c = newCard(1280, 400, 12, 'Live traffic: requests flow from users through a gateway to the API, which switches between blue and green versions without downtime');
+  const T = c.T;
+  let inner = heading(c, th, 'live', 'kubectl get traffic --watch');
+  const node = (x, y, w, title, sub) => `<rect x="${x}" y="${y - 36}" width="${w}" height="72" rx="12" fill="${th.ramp[0]}" stroke="${th.border}" stroke-width="2"/><text class="b" x="${x + w / 2}" y="${y - 4}" font-size="18" text-anchor="middle" fill="${th.text}">${T(title)}</text><text x="${x + w / 2}" y="${y + 20}" font-size="13" text-anchor="middle" fill="${th.sub}">${T(sub)}</text>`;
+  const flow = (d, n, dur, extra = '') => {
+    let s = `<path d="${d}" fill="none" stroke="${th.ramp[1]}" stroke-width="3"/><g class="traffic ${extra}">`;
+    for (let i = 0; i < n; i++) s += `<circle r="6" fill="${th.ramp[3]}"><animateMotion dur="${dur}s" begin="-${f1((i * dur) / n)}s" repeatCount="indefinite" path="${d}"/></circle>`;
+    return s + '</g>';
+  };
+  inner += flow('M190 220H290', 3, 1.2) + flow('M450 220C500 220 500 140 560 140', 6, 1.5, 'blue') + flow('M450 220C500 220 500 300 560 300', 6, 1.5, 'green');
+  inner += flow('M760 140C850 140 850 130 940 130', 4, 1.8, 'blue') + flow('M760 300C850 300 850 130 940 130', 4, 1.8, 'green');
+  inner += flow('M760 140C850 140 850 220 940 220', 3, 2.1, 'blue') + flow('M760 300C850 300 850 220 940 220', 3, 2.1, 'green');
+  inner += flow('M760 140C850 140 850 310 940 310', 2, 2.4, 'blue') + flow('M760 300C850 300 850 310 940 310', 2, 2.4, 'green');
+  inner += node(40, 220, 150, 'users', 'requests') + node(290, 220, 160, 'gateway', 'routes traffic');
+  [['blue', 140, 'API v1 (blue)'], ['green', 300, 'API v2 (green)']].forEach(([k, y, title]) => {
+    inner += node(560, y, 200, title, 'NestJS') + `<g class="${k}"><rect x="560" y="${y - 36}" width="200" height="72" rx="12" fill="#E1141A"/><text class="b" x="660" y="${y - 4}" font-size="18" text-anchor="middle" fill="#FFFFFF">${T(title)}</text><text x="660" y="${y + 20}" font-size="13" text-anchor="middle" fill="#FFE1DE">${T('serving traffic')}</text></g>`;
+  });
+  inner += node(940, 130, 300, 'MongoDB', 'data') + node(940, 220, 300, 'Redis', 'cache') + node(940, 310, 300, 'n8n', 'carriers, invoices, email');
+  inner += `<text x="40" y="376" font-size="15" fill="${th.sub}">${T('a new version takes over while requests keep flowing: zero downtime')}</text>`;
+  c.css = `.blue{animation:blue 10s linear infinite}@keyframes blue{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}.green{opacity:0;animation:green 10s linear infinite}@keyframes green{0%,45%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}@media (prefers-reduced-motion:reduce){.traffic circle{display:none}}`;
+  c.inner = inner;
+  return c;
+}
+
 function projectsHead(th) {
   const c = newCard(1280, 92, 12, 'Projects');
   c.inner = heading(c, th, 'projects', 'ls ~/code | head -4') +
@@ -484,6 +591,9 @@ async function emit(name, fn) {
   }
 }
 await emit('header', (th, m) => headerCard(th, photo, m));
+await emit('impact', impactCard);
+await emit('pipeline', pipelineCard);
+await emit('live', liveCard);
 await emit('about', aboutCard);
 await emit('stack', stackCard);
 await emit('stats', statsCard);
@@ -507,6 +617,9 @@ const pic = (name, alt, width, href) => {
 const L = [];
 L.push(`<!-- Generated by profile/render.mjs. Edit profile/config.json, not this file. -->`);
 L.push(pic('header', `${cfg.name}: ${cfg.role}. ${cfg.location}.`, '100%'));
+L.push(pic('impact', `${cfg.impact.before} to ${cfg.impact.after}. ` + cfg.impact.numbers.map((n) => n.join(' ')).join(', '), '100%'));
+L.push(pic('pipeline', 'A vulnerable build is blocked by the security scan, the fixed one is deployed blue/green', '100%'));
+L.push(pic('live', 'Requests flowing through a gateway to blue and green versions of an API, with zero downtime', '100%'));
 L.push(pic('about', 'About me, written as a git log', '100%'));
 L.push(pic('stack', `Tech stack: ${cfg.stack.map((s) => s.name).join(', ')}`, '100%'));
 L.push(`${pic('stats', 'GitHub stats: commits, pull requests, issues, stars and repos', '49%')}\n${pic('languages', 'Languages used, as a grid of 100 squares', '49%')}`);
